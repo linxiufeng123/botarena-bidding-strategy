@@ -39,7 +39,8 @@ shows internal consistency, not a guaranteed result.
 
 ## Files
 
-- `strategy.py` — the strategy, entry point `decide(state)`
+- `main.ts` — the entered program (Node.js 22, reads `/input/<id>.in`, writes `/output/<id>.out`)
+- `strategy.py` — the same strategy in Python, entry point `decide(state)`
 - `simulator.py` — simulator, reference opponents, self-test
 - `test_results.md` — self-test results
 - `LICENSE` — MIT
