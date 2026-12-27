@@ -1,0 +1,7 @@
+__pycache__/
+session_bundle_draft/
+transcripts.tar.gz
+SUBMISSION_CHECKLIST.md
+*.keypair.json
+wallet.json
+.env
