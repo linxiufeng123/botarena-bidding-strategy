@@ -7,8 +7,12 @@
 // leftover capacity more freely near the end of a duel. Seat 2 bids
 // one point lower when it can, because seat 1 wins equal bids.
 // No randomness and no network: the same input always yields the
-// same output bytes.
+// same output bytes. Malformed rows pass instead of bidding NaN.
 import { readdirSync, readFileSync, writeFileSync, mkdirSync } from "node:fs";
+
+const COST_PER_CAPACITY = 3;
+const THIN_MARGIN = 2.6;
+const ENDGAME_MARGIN = 0.5;
 
 function decide(
   order: number,
@@ -17,13 +21,13 @@ function decide(
   capacity: number,
   seat: number,
 ): string {
-  const cost = 3 * size;
+  const cost = COST_PER_CAPACITY * size;
   if (size > capacity || ceiling <= cost) return "pass";
   const marginPerCapacity = (ceiling - cost) / size;
   const ordersLeft = 31 - order;
   const scarce = capacity < ordersLeft * 2;
   const endgame = order >= 26;
-  const threshold = endgame ? 0.5 : 2.6;
+  const threshold = endgame ? ENDGAME_MARGIN : THIN_MARGIN;
   if (marginPerCapacity < threshold) return "pass";
   const share = endgame ? 0.45 : scarce ? 0.72 : 0.65;
   let bid = Math.floor(cost + (ceiling - cost) * share);
