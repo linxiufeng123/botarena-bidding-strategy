@@ -1,11 +1,22 @@
 // Deterministic BotArena bidding strategy.
-// Capacity is the bottleneck (24 units vs ~90 average demand), so this
-// skips thin orders, bids cost plus a share of the headroom on fat ones,
-// shades down when capacity is scarce, and clears capacity late.
-// No randomness, no network: same input, same output bytes.
+//
+// Capacity is the bottleneck: a bot holds 24 units while 30 orders
+// demand about 90 on average. So this strategy does not chase volume.
+// It passes on thin orders, bids cost plus a share of the headroom on
+// fat ones, shades its bid up when capacity is scarce, and spends
+// leftover capacity more freely near the end of a duel. Seat 2 bids
+// one point lower when it can, because seat 1 wins equal bids.
+// No randomness and no network: the same input always yields the
+// same output bytes.
 import { readdirSync, readFileSync, writeFileSync, mkdirSync } from "node:fs";
 
-function decide(order: number, size: number, ceiling: number, capacity: number, seat: number): string {
+function decide(
+  order: number,
+  size: number,
+  ceiling: number,
+  capacity: number,
+  seat: number,
+): string {
   const cost = 3 * size;
   if (size > capacity || ceiling <= cost) return "pass";
   const marginPerCapacity = (ceiling - cost) / size;
@@ -24,14 +35,22 @@ function decide(order: number, size: number, ceiling: number, capacity: number, 
 const inputDir = "/input";
 const outputDir = "/output";
 const files = readdirSync(inputDir).filter((name) => name.endsWith(".in"));
-if (files.length !== 1) throw new Error(`expected one input file, got ${files.length}`);
+if (files.length !== 1) {
+  throw new Error(`expected one input file, got ${files.length}`);
+}
 const name = files[0];
 const lines = readFileSync(`${inputDir}/${name}`, "utf8").trim().split("\n");
-const n = Number(lines[0]);
+const count = Number(lines[0]);
+if (!Number.isInteger(count) || lines.length < count + 1) {
+  throw new Error(`input declares ${lines[0]} moments but holds fewer lines`);
+}
 const answers: string[] = [];
-for (let i = 1; i <= n; i++) {
-  const [order, size, ceiling, capacity, seat] = lines[i].trim().split(/\s+/).map(Number);
-  answers.push(decide(order, size, ceiling, capacity, seat));
+for (let i = 1; i <= count; i++) {
+  const parts = lines[i].trim().split(/\s+/).map(Number);
+  answers.push(decide(parts[0], parts[1], parts[2], parts[3], parts[4]));
 }
 mkdirSync(outputDir, { recursive: true });
-writeFileSync(`${outputDir}/${name.replace(/\.in$/, ".out")}`, answers.join("\n") + "\n");
+writeFileSync(
+  `${outputDir}/${name.replace(/\.in$/, ".out")}`,
+  answers.join("\n") + "\n",
+);
