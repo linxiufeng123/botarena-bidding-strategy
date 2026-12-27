@@ -32,8 +32,8 @@ function decide(
   return String(bid);
 }
 
-const inputDir = "/input";
-const outputDir = "/output";
+const inputDir = process.env.MAKEFUN_INPUT_DIR ?? "/input";
+const outputDir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
 const files = readdirSync(inputDir).filter((name) => name.endsWith(".in"));
 if (files.length !== 1) {
   throw new Error(`expected one input file, got ${files.length}`);
@@ -47,7 +47,11 @@ if (!Number.isInteger(count) || lines.length < count + 1) {
 const answers: string[] = [];
 for (let i = 1; i <= count; i++) {
   const parts = lines[i].trim().split(/\s+/).map(Number);
-  answers.push(decide(parts[0], parts[1], parts[2], parts[3], parts[4]));
+  if (parts.length < 5 || parts.some((part) => !Number.isFinite(part))) {
+    answers.push("pass");
+  } else {
+    answers.push(decide(parts[0], parts[1], parts[2], parts[3], parts[4]));
+  }
 }
 mkdirSync(outputDir, { recursive: true });
 writeFileSync(
